@@ -4,18 +4,17 @@
 
 ## 资源
 
-- `game.pck` — 738,477,463 字节（704 MB），直接取自 PC 版内嵌 PCK，**贴图 / 模型 / 音频 / 字体 0 改动**，仅注入一个 Steam 空实现单例以绕开 Steamworks 依赖。
-- `game.pck.part01` … `part64` — 同一文件的 64 个分片（每片 11,538,711 字节），供 App 端 64 线程并发下载。
-- `manifest.json` — 分片元数据（总大小 / 片数 / MD5）。
-- `BuckshotRoulette-2.0.1-online.apk` — 19 MB 启动器 APK，首次启动自动下载资源。
+- `game.pck` — 738,477,463 字节（704 MB），取自 PC 版内嵌 PCK，贴图 / 模型 / 音频 / 字体 0 改动，仅注入一个 Steam 空实现单例。
+- `game.pck.chunk001` … `chunk176` — 4 MB 分片（共 176 片），供 App 端 64 线程并发下载，单片卡顿只损失 4 MB。
+- `manifest.json` — 分片元数据；`BuckshotRoulette-2.0.2-online.apk` — 20 MB 启动器。
 
 MD5: `544cf5edf07cf2cbe84e2b84766bf00c`
 
-## App 端
+## App 行为
 
-首次启动 `SplashActivity` 并发探测 10 个 GitHub 加速镜像，选最快的一个，以 64 线程下载 64 个分片、按偏移直接写入预分配的 `game.pck`，支持断点续传与 MD5 校验；完成后以 `--main-pack` 启动 Godot 引擎。
+首启探测 11 个 GitHub 加速镜像速率 → 取最快前 3 个轮转 → 64 线程下载 176 个分片并按偏移直接写入预分配 `game.pck`；单片失败/超时（12 s 读超时、90 s 硬超时）自动换源重试，支持断点续传与整包 MD5 校验，成功后以 `--main-pack` 启动引擎。
 
 ## 限制
 
-- 需要支持 Vulkan 的设备（原版为 Forward+ 管线）。
-- Steam 联机 / 成就不可用（安卓无 Steamworks 运行时）。
+- 需支持 Vulkan 的设备（原版为 Forward+ 管线）。
+- Steam 联机 / 成就不可用。
